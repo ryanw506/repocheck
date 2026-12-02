@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {inspectFile,parseIgnore,isIgnored,safePath,isTextFile} from '../scanner.js';
+const file=(text,path='src/config.js',size=100)=>({text,path,size});
+test('detects a private key and never includes its source in report',()=>{const text='header\n-----BEGIN '+'PRIVATE KEY-----\nsecret-body';const out=inspectFile(file(text));assert.equal(out[0].rule,'private-key');assert.equal(out[0].line,2);assert.ok(!JSON.stringify(out).includes('secret-body'));});
+test('detects known token formats with line location without exporting value',()=>{const token='ghp_'+'a'.repeat(36);const out=inspectFile(file('\n'+token));assert.equal(out[0].rule,'github-token');assert.equal(out[0].line,2);assert.ok(!JSON.stringify(out).includes(token));});
+test('suppresses obvious placeholders but catches literal assignments',()=>{assert.equal(inspectFile(file('api_key = "YOUR_API_KEY_HERE"')).length,0);assert.ok(inspectFile(file('password = "realistic-value-123"')).some(x=>x.rule==='assigned-secret'));});
+test('environment example is allowed and real environment file warned',()=>{assert.equal(inspectFile(file('API_KEY=example','.env.example')).length,0);assert.equal(inspectFile(file('API_KEY=example','.env')).at(0).rule,'environment-file');});
+test('large binary gets size warning without reading content',()=>{assert.equal(inspectFile({path:'video.mp4',size:12*1024**2}).at(0).rule,'large-file');});
+test('local Windows and Unix paths are detected',()=>{assert.ok(inspectFile(file('C:\\Users\\Name\\app')).some(x=>x.rule==='local-path'));assert.ok(inspectFile(file('/home/name/app')).some(x=>x.rule==='local-path'));});
+test('ignores directory and supports negation and root anchoring',()=>{const {rules}=parseIgnore('node_modules/\n*.log\n!important.log\n/root.txt');assert.ok(isIgnored('src/node_modules/x.js',rules));assert.ok(isIgnored('a.log',rules));assert.ok(!isIgnored('important.log',rules));assert.ok(isIgnored('root.txt',rules));assert.ok(!isIgnored('src/root.txt',rules));});
+test('parent exclusion cannot be undone only by unignoring a child',()=>{assert.ok(isIgnored('dist/keep.js',parseIgnore('dist/\n!dist/keep.js').rules));});
+test('nested ignore rules stay inside their directory',()=>{const {rules}=parseIgnore('*.log','server/');assert.ok(isIgnored('server/app.log',rules));assert.ok(!isIgnored('client/app.log',rules));});
+test('double star matches zero or more directories',()=>{const {rules}=parseIgnore('src/**/generated.js');assert.ok(isIgnored('src/generated.js',rules));assert.ok(isIgnored('src/a/b/generated.js',rules));});
+test('unsupported ignore syntax is disclosed',()=>{assert.equal(parseIgnore('[abc].js\n\\#foo').unsupported.length,2);});
+test('rejects traversal and absolute archive paths',()=>{for(const p of ['../key','a/../../key','/etc/passwd','C:/key','a\\key'])assert.equal(safePath(p),false);assert.equal(safePath('src/app.js'),true);});
+test('recognizes environment files and does not treat binary extension as text',()=>{assert.ok(isTextFile('.env.production'));assert.ok(isTextFile('id_ed25519'));assert.ok(!isTextFile('photo.png'));});

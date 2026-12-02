@@ -1,5 +1,7 @@
 # RepoCheck
 
+[Open RepoCheck](https://ryanw506.github.io/repocheck/) · [Source](https://github.com/ryanw506/repocheck)
+
 Review project files before publishing them to GitHub. RepoCheck finds potential credentials, oversized files, environment files, and machine-specific configuration in a local browser scan.
 
 **No uploads. No account. No backend.** The interface is English-only, with a minimal dark theme. Built by [ryanw506](https://github.com/ryanw506).
@@ -86,7 +88,7 @@ node --test
 
 The automated suite covers the scan pipeline, secret redaction, line numbers, placeholder handling, environment values, ignore precedence, nested rules, read failures, text limits, actual ZIP compression/decompression, corrupted archives, traversal paths, symbolic links, and archive-size guards.
 
-A GitHub Actions workflow runs tests on Windows and Ubuntu after a push or pull request. It requires no project secrets. The workflow will run on GitHub after the repository is uploaded; local verification does not count as a GitHub Actions run.
+A GitHub Actions workflow runs tests on Windows and Ubuntu after a push or pull request. It requires no project secrets. The release was verified locally and in GitHub Actions on Windows and Ubuntu.
 
 ## Publish on GitHub Pages
 
@@ -99,7 +101,7 @@ A GitHub Actions workflow runs tests on Windows and Ubuntu after a push or pull 
 
 There is no build command, database, API token, or GitHub OAuth configuration. Relative asset paths support project URLs such as `https://username.github.io/repocheck/`.
 
-See [GitHub's publishing-source guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). This release is prepared locally; uploading and publication are separate steps.
+See [GitHub's publishing-source guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). The live project is published at [ryanw506.github.io/repocheck](https://ryanw506.github.io/repocheck/).
 
 ## Source layout
 
